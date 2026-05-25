@@ -17,8 +17,10 @@ import {
   DollarSign,
   Palette,
   Smartphone,
-  CheckCircle2
+  CheckCircle2,
+  Sparkles
 } from 'lucide-react';
+import PromptsTab from './components/PromptsTab';
 
 // --- Types ---
 interface Lesson {
@@ -290,19 +292,91 @@ const VideoModal = ({ lesson, onClose, lessons, onSelectLesson }: { lesson: Less
 
 export default function App() {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+  const [activeSection, setActiveSection] = useState<'materials' | 'lessons'>('materials');
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const materialsElement = document.getElementById('materials-section');
+      const lessonsElement = document.getElementById('lessons-grid');
+      
+      if (materialsElement && lessonsElement) {
+        const scrollPosition = window.scrollY + 300;
+        const lessonsTop = lessonsElement.offsetTop;
+        
+        if (scrollPosition >= lessonsTop) {
+          setActiveSection('lessons');
+        } else {
+          setActiveSection('materials');
+        }
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleScrollTo = (id: 'materials' | 'lessons') => {
+    setActiveSection(id);
+    const elementId = id === 'materials' ? 'materials-section' : 'lessons-grid';
+    const element = document.getElementById(elementId);
+    if (element) {
+      const yOffset = -100; // offset for nicer padding
+      const y = element.getBoundingClientRect().top + window.scrollY + yOffset;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-primary pb-20 selection:bg-accent-pink selection:text-white">
       <Navbar />
       
       <Hero onPlay={() => {
-        const element = document.getElementById('lessons-grid');
-        element?.scrollIntoView({ behavior: 'smooth' });
+        handleScrollTo('lessons');
       }} />
 
       <main className="relative z-30 -mt-12 md:-mt-20 px-6 md:px-16 max-w-7xl mx-auto">
-        {/* Main List Section */}
-        <section id="lessons-grid" className="mb-32">
+        {/* Navigation Tabs Selector */}
+        <div className="flex justify-center mb-16 relative z-45 sticky top-24">
+          <div className="inline-flex rounded-full bg-[#2a1d17]/95 backdrop-blur-md p-1 border border-white/10 shadow-2xl">
+            <button
+              onClick={() => handleScrollTo('materials')}
+              className={`rounded-full px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-widest flex items-center gap-2 transition-all cursor-pointer ${
+                activeSection === 'materials'
+                  ? 'bg-accent-gold text-primary shadow-lg'
+                  : 'text-beige/60 hover:text-white'
+              }`}
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              Links de Materiais
+            </button>
+            <button
+              onClick={() => handleScrollTo('lessons')}
+              className={`rounded-full px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-widest flex items-center gap-2 transition-all cursor-pointer ${
+                activeSection === 'lessons'
+                  ? 'bg-white text-primary shadow-lg'
+                  : 'text-beige/60 hover:text-white'
+              }`}
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              Aulas Virtuais
+            </button>
+          </div>
+        </div>
+
+        {/* Section 1: Links de Materiais (formerly prompts) */}
+        <section id="materials-section" className="mb-24 scroll-mt-36">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <PromptsTab />
+          </motion.div>
+        </section>
+
+        {/* Section 2: Aulas Virtuais (positioned below) */}
+        <section id="lessons-grid" className="mb-32 scroll-mt-36">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -310,7 +384,7 @@ export default function App() {
             className="text-center mb-16 md:mb-24"
           >
             <span className="text-accent-gold text-[10px] font-black uppercase tracking-[0.4em] mb-4 block opacity-40">Programa Exclusivo</span>
-            <h2 className="text-4xl md:text-6xl font-display font-light text-beige/90 tracking-tight">Obras <span className="italic">Artesanais</span></h2>
+            <h2 className="text-4xl md:text-6xl font-display font-light text-beige/90 tracking-tight">Aulas <span className="italic">Virtuais</span></h2>
           </motion.div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-16">
