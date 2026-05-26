@@ -47,9 +47,11 @@ const ALL_LESSONS: Lesson[] = [
   { id: '1-4', title: 'Base e Laterais Perfeitas', duration: '30 min', module: 1, thumbnailColor: 'https://img.youtube.com/vi/ScAy3WV28HM/hqdefault.jpg', youtubeId: 'ScAy3WV28HM', startTime: 26 },
   { id: '2-1', title: 'Bolsa Carteira Elegante', duration: '35 min', module: 2, thumbnailColor: 'https://img.youtube.com/vi/oskv3QLTGSA/hqdefault.jpg', youtubeId: 'oskv3QLTGSA', startTime: 4 },
   { id: '2-2', title: 'Necessaire Versátil do Zero', duration: '28 min', module: 2, thumbnailColor: 'https://img.youtube.com/vi/3iyHp59guFI/hqdefault.jpg', youtubeId: '3iyHp59guFI' },
+  { id: '2-3', title: 'Montagem Completa e Dobras de Precisão', duration: '26 min', module: 2, thumbnailColor: 'https://img.youtube.com/vi/G_2wg6g0sK0/hqdefault.jpg', youtubeId: 'G_2wg6g0sK0', startTime: 188 },
   { id: '2-4', title: 'Técnica de Revestimento Térmico', duration: '45 min', module: 2, thumbnailColor: 'https://img.youtube.com/vi/opm07z7Q-u0/hqdefault.jpg', youtubeId: 'opm07z7Q-u0' },
   { id: '3-1', title: 'Aplicação de Fechos e Alças', duration: '32 min', module: 3, thumbnailColor: 'https://img.youtube.com/vi/7HXHceN5IVw/hqdefault.jpg', youtubeId: '7HXHceN5IVw' },
   { id: '3-2', title: 'Finalização e Verniz de Proteção', duration: '27 min', module: 3, thumbnailColor: 'https://img.youtube.com/vi/9paMXbXKNRU/hqdefault.jpg', youtubeId: '9paMXbXKNRU' },
+  { id: '3-3', title: 'Acabamento Interno e Forração Luxo', duration: '22 min', module: 3, thumbnailColor: 'https://img.youtube.com/vi/U1QefdE6boM/hqdefault.jpg', youtubeId: 'U1QefdE6boM' },
 ];
 
 const CONTINUE_WATCHING: Lesson[] = [
@@ -292,7 +294,7 @@ const VideoModal = ({ lesson, onClose, lessons, onSelectLesson }: { lesson: Less
 
 export default function App() {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
-  const [activeSection, setActiveSection] = useState<'materials' | 'lessons'>('materials');
+  const [activeSection, setActiveSection] = useState<'lessons' | 'materials'>('lessons');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -301,12 +303,12 @@ export default function App() {
       
       if (materialsElement && lessonsElement) {
         const scrollPosition = window.scrollY + 300;
-        const lessonsTop = lessonsElement.offsetTop;
+        const materialsTop = materialsElement.offsetTop;
         
-        if (scrollPosition >= lessonsTop) {
-          setActiveSection('lessons');
-        } else {
+        if (scrollPosition >= materialsTop) {
           setActiveSection('materials');
+        } else {
+          setActiveSection('lessons');
         }
       }
     };
@@ -339,17 +341,6 @@ export default function App() {
         <div className="flex justify-center mb-16 relative z-45 sticky top-24">
           <div className="inline-flex rounded-full bg-[#2a1d17]/95 backdrop-blur-md p-1 border border-white/10 shadow-2xl">
             <button
-              onClick={() => handleScrollTo('materials')}
-              className={`rounded-full px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-widest flex items-center gap-2 transition-all cursor-pointer ${
-                activeSection === 'materials'
-                  ? 'bg-accent-gold text-primary shadow-lg'
-                  : 'text-beige/60 hover:text-white'
-              }`}
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              Links de Materiais
-            </button>
-            <button
               onClick={() => handleScrollTo('lessons')}
               className={`rounded-full px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-widest flex items-center gap-2 transition-all cursor-pointer ${
                 activeSection === 'lessons'
@@ -360,23 +351,22 @@ export default function App() {
               <Play className="w-3.5 h-3.5 fill-current" />
               Aulas Virtuais
             </button>
+            <button
+              onClick={() => handleScrollTo('materials')}
+              className={`rounded-full px-6 py-3 text-xs md:text-sm font-bold uppercase tracking-widest flex items-center gap-2 transition-all cursor-pointer ${
+                activeSection === 'materials'
+                  ? 'bg-accent-gold text-primary shadow-lg'
+                  : 'text-beige/60 hover:text-white'
+              }`}
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              Links de Materiais
+            </button>
           </div>
         </div>
 
-        {/* Section 1: Links de Materiais (formerly prompts) */}
-        <section id="materials-section" className="mb-24 scroll-mt-36">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <PromptsTab />
-          </motion.div>
-        </section>
-
-        {/* Section 2: Aulas Virtuais (positioned below) */}
-        <section id="lessons-grid" className="mb-32 scroll-mt-36">
+        {/* Section 1: Aulas Virtuais */}
+        <section id="lessons-grid" className="mb-24 scroll-mt-36">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -403,6 +393,18 @@ export default function App() {
               </motion.div>
             ))}
           </div>
+        </section>
+
+        {/* Section 2: Links de Materiais */}
+        <section id="materials-section" className="mb-32 scroll-mt-36">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <PromptsTab />
+          </motion.div>
         </section>
 
         {/* Minimal Quote Section */}
